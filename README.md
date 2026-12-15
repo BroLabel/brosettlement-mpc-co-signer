@@ -58,6 +58,76 @@ and the [Co-Signer guide](https://www.brolabel.io/en/api-reference/co-signer).
 
 ## Quickstart
 
+Use [Docker Compose](#docker-compose) to run the published image, or
+[build from source](#build-from-source) on Linux or macOS.
+
+### Docker Compose
+
+On Windows 11, install [Docker Desktop with WSL 2](https://docs.docker.com/desktop/features/wsl/),
+select Linux containers and enable integration for your WSL distribution.
+Run the commands below in its Linux terminal, in a private directory under
+`~` (outside `/mnt/c` and shared drives). The same files work with Docker
+Compose v2 or later on Linux and macOS. Use Windows and macOS for onboarding
+and testing. Production operations remain Linux-only.
+
+Save [compose.yaml](compose.yaml) and [.env.example](.env.example) in the same
+directory using GitHub's **Download raw file** button. The template pins the
+[v2.2.0 image](https://github.com/BroLabel/brosettlement-mpc-co-signer/releases/tag/v2.2.0)
+by digest. Confirm backend compatibility before connecting.
+
+**First installation only.** Use a fresh shell without exported `CO_SIGNER_*`
+variables, which would override `.env`. Create a private copy of the template.
+
+```bash
+umask 077
+cp -n .env.example .env
+```
+
+Edit `.env` locally.
+
+- Set the API base URL for your environment and supply a dedicated Ed25519
+  key with `mpc:raw` scope and its ID.
+- Generate the share encryption key once (32 random bytes in standard
+  Base64) and keep it and its ID in a secrets manager.
+- Choose `external` with an HTTPS endpoint and dedicated bearer token, or
+  explicitly select `auto_approve` to approve transfers automatically.
+  See [approval operations](docs/approval-operations.md) before choosing.
+
+Restrict Docker access to trusted operators. Container inspection and
+unredacted Compose output can reveal credentials. Never share or commit `.env`.
+
+Use one dedicated volume per installation. Check that the name is unused
+before creating it. If you choose a different name, set `CO_SIGNER_VOLUME`
+in `.env` to match.
+
+```bash
+docker volume ls
+docker volume create cosigner-data
+```
+
+**Start and verify.** Run only one Co-Signer per organization.
+
+```bash
+docker compose config --quiet
+docker compose up -d
+curl -sS http://127.0.0.1:8081/health
+```
+
+Allow time for startup. Check `processReady` and `signingReady`, and wait
+for `provisioningReady` before creating a key. Confirm the organization
+shows the Co-Signer as online. Use `docker compose stop` to stop it.
+
+**Updates and recovery.** Keep the same `.env` and external volume.
+The volume holds both share directories and the approval journal under
+`/var/lib/co-signer`. If it goes missing, stop and follow the
+[restore procedure](docs/approval-operations.md#recovery-and-restore).
+Never create an empty replacement. Before updating, follow the
+[release instructions](docs/release-channels.md), stop the old instance,
+set `image` in `compose.yaml` to the approved release digest, then run
+`docker compose pull` and repeat the start and verification steps.
+
+## Build from source
+
 ### Prerequisites
 
 - Go 1.24 or newer
