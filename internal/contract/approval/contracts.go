@@ -19,7 +19,7 @@ import (
 	"github.com/BroLabel/brosettlement-mpc-co-signer/internal/contract/mpc2of3"
 	"github.com/BroLabel/brosettlement-mpc-co-signer/internal/strictjson"
 	coretss "github.com/BroLabel/brosettlement-mpc-core/tss"
-	"github.com/btcsuite/btcd/btcec"
+	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/gowebpki/jcs"
 )
 
@@ -157,7 +157,7 @@ func ParseAuthorization(raw []byte) (Object, error) {
 	if e != nil || len(pubRaw) != 65 || pubRaw[0] != 4 {
 		return nil, invalid()
 	}
-	pub, e := btcec.ParsePubKey(pubRaw, btcec.S256())
+	pub, e := btcec.ParsePubKey(pubRaw)
 	if e != nil {
 		return nil, invalid()
 	}
