@@ -12,6 +12,15 @@ confirmed. A successful staging deployment alone is not production approval.
 | Production release | `vX.Y.Z` at the current `main` tip | Exact version, then `latest` | Stable, Latest |
 
 `VERSION` contains the base version (`X.Y.Z`). RC numbering starts at 1.
+
+Stable and RC builds report the verified tag without the leading `v`.
+Branch builds and `make build` report `X.Y.Z-dev+<12-character SHA>`,
+with `.dirty` for local changes. The image labels, `/health` and signed
+intent polls use the same version and full source revision. An unknown
+revision is omitted. Legacy polls without metadata clear both stored values.
+Client MPC readiness and Admin organization details show the last reported
+version or "Version unknown". Both hide the development commit suffix.
+
 The tagged RC suffix is included in the container binary version. Versions and
 Git tags are never reused for different code. Stable releases must advance from
 the previous production version; rollback uses an existing digest explicitly,
@@ -21,8 +30,8 @@ then a new corrective release if clients need a new default.
 
 `v2.2.0` is the stable release published on 27 October 2026. Historical tags,
 including `v2.0.2`, `v2.1.0` and `v2.1.1`, remain occupied and must not be moved
-or reused. Before starting the next candidate/stable cycle, bump `VERSION`
-above the published stable version, for example to `2.2.1`.
+or reused. The next candidate uses `VERSION=2.2.1`. Changing this file does
+not publish a tag or update an installation.
 
 Clients resolve GitHub Latest once, then install the exact returned tag or image
 digest. Staging clients explicitly choose their approved preview. Do not select
