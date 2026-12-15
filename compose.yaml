@@ -1,0 +1,26 @@
+services:
+  co-signer:
+    # v2.2.0 multi-platform image (Linux amd64 and arm64).
+    image: ghcr.io/brolabel/brosettlement-mpc-co-signer@sha256:f3b94025ff5b3fc515cc89e7f4f1b1ca315f1c6b55680b9283088327eddf7027
+    restart: unless-stopped
+    stop_grace_period: 40s
+    read_only: true
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - state:/var/lib/co-signer
+    environment:
+      CO_SIGNER_MONOLITH_URL: ${CO_SIGNER_MONOLITH_URL:?Set the BroSettlement API URL}
+      CO_SIGNER_API_KEY_ID: ${CO_SIGNER_API_KEY_ID:?Set the API key ID}
+      CO_SIGNER_API_PRIVATE_KEY: ${CO_SIGNER_API_PRIVATE_KEY:?Set the Ed25519 private key}
+      CO_SIGNER_SHARE_ENCRYPTION_KEY: ${CO_SIGNER_SHARE_ENCRYPTION_KEY:?Set the share encryption key}
+      CO_SIGNER_SHARE_ENCRYPTION_KEY_ID: ${CO_SIGNER_SHARE_ENCRYPTION_KEY_ID:?Set the encryption key ID}
+      CO_SIGNER_APPROVAL_MODE: ${CO_SIGNER_APPROVAL_MODE:?Choose external or auto_approve explicitly}
+      CO_SIGNER_APPROVAL_ENDPOINT: ${CO_SIGNER_APPROVAL_ENDPOINT:-}
+      CO_SIGNER_APPROVAL_BEARER_TOKEN: ${CO_SIGNER_APPROVAL_BEARER_TOKEN:-}
+
+volumes:
+  state:
+    # A missing volume must stop startup instead of creating an empty store.
+    external: true
+    name: ${CO_SIGNER_VOLUME:?Set the existing Docker volume name}
